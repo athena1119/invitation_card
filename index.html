@@ -272,12 +272,12 @@
             <!-- 2. ROUTE & FLIGHT DETAILS SECTION -->
             <section class="px-5 pt-6 pb-4 sm:px-7 sm:pt-7">
                 
-                <!-- Route Display: HAM --->
+                <!-- Route Display: HAM -> TPE -->
                 <div class="flex items-center justify-between gap-2 pb-6 border-b border-navy/10">
                     <div class="text-left">
                         <p class="font-mono text-[10px] uppercase tracking-widest text-navy/50 mb-0.5">Departure</p>
                         <h1 class="font-display font-bold text-3xl sm:text-4xl text-navy tracking-tight">HAM</h1>
-                        <p class="text-xs sm:text-sm text-navy/70 font-medium mt-0.5">Glasbläserhöfe 7a</p>
+                        <p class="text-xs sm:text-sm text-navy/70 font-medium mt-0.5">Hamburg Schietwetter</p>
                     </div>
 
                     <!-- Animated Flight Path -->
@@ -325,10 +325,11 @@
 
                 <!-- Flight Details Grid -->
                 <div class="grid grid-cols-2 gap-x-4 gap-y-4 pt-4">
-                    <!-- TIME -->
+                    <!-- TIME & DATE -->
                     <div class="bg-paperDark/60 rounded-2xl p-3 border border-navy/5">
                         <p class="font-mono text-[10px] uppercase tracking-widest text-navy/50">Boarding Time</p>
-                        <p class="font-mono font-extrabold text-lg sm:text-xl text-vermilion mt-0.5">14:30</p>
+                        <p class="font-mono font-extrabold text-lg sm:text-xl text-vermilion mt-0.5 leading-tight">14:30</p>
+                        <p class="font-mono text-[11px] font-bold text-navy/70 mt-0.5">9 Jan 2027</p>
                     </div>
 
                     <!-- GATE / LOCATION -->
@@ -402,7 +403,7 @@
                             Passport Control
                         </p>
                         <p class="font-display font-bold text-lg sm:text-xl text-navy mb-4 max-w-xs leading-snug">
-                            Clear customs to unlock your boarding pass &amp; party preview
+                            Clear customs to reveal the party perks &amp; surprise menu
                         </p>
                         <button 
                             id="stampBtn"
@@ -420,25 +421,25 @@
                             In-Flight Catering • Top Secret
                         </p>
 
-                        <!-- Mystery Catering Card -->
+                        <!-- Mystery Catering Card (Menu TBA) -->
                         <div class="bg-paper rounded-2xl p-4 border border-dashed border-navy/20 shadow-sm mb-4">
                             <div class="flex items-start gap-3">
                                 <span class="text-2xl leading-none mt-0.5">👨‍🍳</span>
                                 <div class="flex-1">
                                     <p class="font-display font-bold text-base text-navy">Chef's Surprise Menu (TBA)</p>
                                     <p class="text-xs sm:text-sm text-navy/75 leading-relaxed mt-1">
-                                        Our Taiwanese kitchen crew is still finalizing the exact dishes. Expect authentic, homemade comfort food &amp; plenty of surprises!
+                                        Our authentic Taiwanese feast is currently being crafted in secret! Expect comforting homemade dishes and delicious surprises.
                                     </p>
-                                    <!-- Playful Status Tags -->
+                                    <!-- Fun Tags -->
                                     <div class="flex flex-wrap gap-1.5 mt-3">
                                         <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-jade/10 text-jade border border-jade/20">
                                             ✨ Authentic Flavors
                                         </span>
                                         <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100/80 text-navy border border-amber-300/60">
-                                            🍲 Homemade with Love
+                                            🏠 Homemade with Love
                                         </span>
                                         <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-navy/5 text-navy/80 border border-navy/10">
-                                            😋 Zero Jet Lag
+                                            ✈️ Zero Jet Lag
                                         </span>
                                     </div>
                                 </div>
@@ -454,9 +455,8 @@
                             </p>
                         </div>
 
-                        <!-- Interactive Action Button (Full-Width Cheers Easter Egg) -->
-                        <div class="pt-1">
-                            <!-- Trilingual Cheers Button -->
+                        <!-- Full-Width Centered Trilingual Cheers Button -->
+                        <div class="pt-1 flex justify-center">
                             <button 
                                 id="cheersBtn"
                                 type="button"
@@ -650,12 +650,13 @@
         const cheersPhrases = [
             { text: 'Prost! 🇩🇪', bg: 'bg-navy text-paper' },
             { text: 'Na zdrowie! 🇵🇱', bg: 'bg-vermilion text-paper' },
-            { text: '乾杯! Gānbēi! 🇹🇼', bg: 'bg-jade text-paper' }
+            { text: '乾杯! Gānbēi! 🇹🇼', bg: 'bg-jade text-paper' },
+            { text: '乎乾啦! hōo ta--lah! 🇹🇼', bg: 'bg-jade text-paper' }
         ];
 
         let cheersCount = 0;
 
-        cheersBtn.addEventListener('click', (e) => {
+        cheersBtn.addEventListener('click', () => {
             playGlassClink();
 
             // Update counter
