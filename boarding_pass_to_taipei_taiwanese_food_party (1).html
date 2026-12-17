@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boarding Pass to Taipei | Taiwanese Food Party (14:30, 9 Jan 2027)</title>
+    
+    <!-- Google Fonts: Space Grotesk, DM Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#FAF7F0',
+                        paperDark: '#F0EAE0',
+                        navy: '#1B2A4A',
+                        jade: '#1E6B5C',
+                        vermilion: '#C83E37',
+                        lounge: '#0E1A24',
+                    },
+                    fontFamily: {
+                        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+                        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Retro-modern airport lounge background */
+        body {
+            background-color: #0E1A24;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(30, 107, 92, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(27, 42, 74, 0.55) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Subtle paper grain texture on the ticket */
+        .ticket-surface {
+            background-color: #FAF7F0;
+            background-image: radial-gradient(rgba(27, 42, 74, 0.03) 1px, transparent 0);
+            background-size: 16px 16px;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.55),
+                0 0 0 1px rgba(255, 255, 255, 0.12);
+        }
+
+        /* Perforation tear-line with realistic side cutouts */
+        .perforation-divider {
+            position: relative;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .perforation-line {
+            width: calc(100% - 36px);
+            border-top: 2px dashed rgba(27, 42, 74, 0.22);
+        }
+
+        .notch-left, .notch-right {
+            position: absolute;
+            top: 50%;
+            width: 28px;
+            height: 28px;
+            background-color: #0E1A24;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
+        }
+
+        .notch-left { left: -14px; }
+        .notch-right { right: -14px; }
+
+        /* Animated airplane flying along the route */
+        @keyframes flyRoute {
+            0% { transform: translateX(-18px); opacity: 0.4; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateX(18px); opacity: 0.4; }
+        }
+
+        .plane-animate {
+            animation: flyRoute 3.2s ease-in-out infinite;
+        }
+
+        /* Passport Stamp Slam Animation */
+        @keyframes stampSlam {
+            0% {
+                opacity: 0;
+                transform: scale(2.4) rotate(calc(var(--stamp-rot, -10deg) - 12deg));
+                filter: blur(2px);
+            }
+            65% {
+                opacity: 0.95;
+                transform: scale(0.92) rotate(var(--stamp-rot, -10deg));
+                filter: blur(0);
+            }
+            82% {
+                transform: scale(1.03) rotate(var(--stamp-rot, -10deg));
+            }
+            100% {
+                opacity: 0.9;
+                transform: scale(1) rotate(var(--stamp-rot, -10deg));
+            }
+        }
+
+        .stamp-active {
+            animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Ink distress look for the passport stamp */
+        .stamp-ink {
+            color: #C83E37;
+            border-color: #C83E37;
+            mix-blend-mode: multiply;
+            text-shadow: 0 0 1px rgba(200, 62, 55, 0.25);
+        }
+
+        /* Decorative CSS Barcode */
+        .barcode {
+            height: 38px;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #1B2A4A 0px, #1B2A4A 2px,
+                transparent 2px, transparent 5px,
+                #1B2A4A 5px, #1B2A4A 9px,
+                transparent 9px, transparent 11px,
+                #1B2A4A 11px, #1B2A4A 12px,
+                transparent 12px, transparent 16px,
+                #1B2A4A 16px, #1B2A4A 19px,
+                transparent 19px, transparent 22px,
+                #1B2A4A 22px, #1B2A4A 23px,
+                transparent 23px, transparent 27px
+            );
+            opacity: 0.85;
+        }
+
+        /* Floating particles & cheers badges */
+        @keyframes floatUpBurst {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(0.6) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(var(--tr));
+            }
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            animation: floatUpBurst 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes floatToastBadge {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 10px) scale(0.8);
+            }
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -18px) scale(1.05);
+            }
+            80% {
+                opacity: 1;
+                transform: translate(-50%, -68px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -95px) scale(0.95);
+            }
+        }
+
+        .cheers-badge {
+            position: fixed;
+            pointer-events: none;
+            z-index: 70;
+            animation: floatToastBadge 1.5s ease-out forwards;
+        }
+
+        /* Clink wiggle animation */
+        @keyframes clinkWiggle {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-14deg) scale(1.12); }
+            55% { transform: rotate(12deg) scale(1.12); }
+            80% { transform: rotate(-5deg) scale(1.04); }
+        }
+
+        .clink-anim {
+            animation: clinkWiggle 0.45s ease-in-out;
+        }
+
+        /* Subtle pulse on the stamp button */
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(200, 62, 55, 0.45); }
+            70% { box-shadow: 0 0 0 12px rgba(200, 62, 55, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(200, 62, 55, 0); }
+        }
+
+        .stamp-btn-pulse {
+            animation: pulseRing 2.2s infinite;
+        }
+
+        /* Editable passenger name styling */
+        .passenger-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px dashed rgba(27, 42, 74, 0.25);
+            outline: none;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .passenger-input:focus {
+            border-bottom-color: #1E6B5C;
+            background-color: rgba(30, 107, 92, 0.06);
+        }
+    </style>
+</head>
+<body class="font-sans text-navy antialiased flex flex-col items-center justify-center py-6 px-3 sm:py-10 sm:px-6">
+
+    <!-- Main Boarding Pass Container -->
+    <main class="w-full max-w-lg mx-auto">
+        
+        <!-- Subtle top eyebrow badge -->
+        <div class="flex items-center justify-between text-xs font-mono tracking-widest uppercase text-paper/60 mb-3 px-2">
+            <span>PRIORITY INVITATION</span>
+            <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                SEAT CONFIRMED
+            </span>
+        </div>
+
+        <!-- The Paper Ticket -->
+        <article class="ticket-surface rounded-3xl overflow-hidden relative">
+            
+            <!-- 1. AIRLINE HEADER -->
+            <header class="bg-navy text-paper px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between border-b-4 border-jade">
+                <div class="flex items-center gap-3">
+                    <!-- Minimalist Formosa Airlines Emblem -->
+                    <div class="w-9 h-9 rounded-xl bg-jade/90 flex items-center justify-center shadow-inner shrink-0">
+                        <svg class="w-5 h-5 text-paper" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="font-display font-bold tracking-wider text-sm sm:text-base leading-tight">FORMOSA AIRLINES</p>
+                        <p class="font-mono text-[10px] sm:text-xs text-paper/70 tracking-widest uppercase">Direct to Night Market</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="font-mono text-[10px] text-paper/60 uppercase tracking-wider">Flight No.</p>
+                    <p class="font-mono font-bold text-base sm:text-lg text-amber-300 tracking-wider">TW-1430</p>
+                </div>
+            </header>
+
+            <!-- 2. ROUTE & FLIGHT DETAILS SECTION -->
+            <section class="px-5 pt-6 pb-4 sm:px-7 sm:pt-7">
+                
+                <!-- Route Display: HAM --->
+                <div class="flex items-center justify-between gap-2 pb-6 border-b border-navy/10">
+                    <div class="text-left">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-navy/50 mb-0.5">Departure</p>
+                        <h1 class="font-display font-bold text-3xl sm:text-4xl text-navy tracking-tight">HAM</h1>
+                        <p class="text-xs sm:text-sm text-navy/70 font-medium mt-0.5">Glasbläserhöfe 7a</p>
+                    </div>
+
+                    <!-- Animated Flight Path -->
+                    <div class="flex-1 flex flex-col items-center justify-center px-2">
+                        <div class="w-full flex items-center justify-center relative">
+                            <div class="w-full border-t-2 border-dotted border-jade/50"></div>
+                            <div class="absolute bg-paper px-1.5 plane-animate">
+                                <svg class="w-5 h-5 text-jade rotate-90" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <span class="font-mono text-[10px] text-jade font-bold uppercase tracking-wider mt-2 bg-jade/10 px-2 py-0.5 rounded-full">
+                            Non-Stop Feast
+                        </span>
+                    </div>
+
+                    <div class="text-right">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-navy/50 mb-0.5">Destination</p>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-jade tracking-tight">TPE</h2>
+                        <p class="text-xs sm:text-sm text-navy/70 font-medium mt-0.5">Taiwan Food Party</p>
+                    </div>
+                </div>
+
+                <!-- Editable Passenger Name -->
+                <div class="py-4 border-b border-navy/10">
+                    <label for="passengerName" class="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-navy/50 mb-1">
+                        <span>Passenger Name</span>
+                        <span class="flex items-center gap-1 text-jade/80 normal-case font-sans text-[11px]">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                            </svg>
+                            Tap to edit
+                        </span>
+                    </label>
+                    <input 
+                        id="passengerName" 
+                        type="text" 
+                        value="VIP FOODIE" 
+                        maxlength="28"
+                        aria-label="Passenger Name"
+                        class="passenger-input w-full font-mono font-bold text-lg sm:text-xl uppercase tracking-wider text-navy py-1 rounded-md"
+                    />
+                </div>
+
+                <!-- Flight Details Grid -->
+                <div class="grid grid-cols-2 gap-x-4 gap-y-4 pt-4">
+                    <!-- TIME -->
+                    <div class="bg-paperDark/60 rounded-2xl p-3 border border-navy/5">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-navy/50">Boarding Time</p>
+                        <p class="font-mono font-extrabold text-lg sm:text-xl text-vermilion mt-0.5">14:30</p>
+                    </div>
+
+                    <!-- GATE / LOCATION -->
+                    <div class="bg-paperDark/60 rounded-2xl p-3 border border-navy/5">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-navy/50">Gate / Location</p>
+                        <!-- EDIT LOCATION HERE -->
+                        <p class="font-display font-bold text-base sm:text-lg text-navy mt-0.5 leading-tight">
+                            Glasbläserhöfe 7a
+                        </p>
+                    </div>
+
+                    <!-- SEAT / CLASS -->
+                    <div class="px-1">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-navy/50">Seat / Class</p>
+                        <p class="font-mono font-bold text-sm sm:text-base text-jade mt-0.5">HUNGRY CLASS</p>
+                    </div>
+
+                    <!-- FLIGHT DURATION -->
+                    <div class="px-1">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-navy/50">Flight Duration</p>
+                        <p class="font-mono font-bold text-sm sm:text-base text-navy mt-0.5">0h 00m <span class="text-xs font-sans font-normal text-navy/60">(No jet lag!)</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PERFORATION TEAR LINE -->
+            <div class="perforation-divider my-1" aria-hidden="true">
+                <div class="notch-left"></div>
+                <div class="perforation-line"></div>
+                <div class="notch-right"></div>
+            </div>
+
+            <!-- 3. INTERACTIVE CUSTOMS & CATERING MANIFEST (LOCKED -> UNLOCKED) -->
+            <section class="px-5 pt-2 pb-6 sm:px-7 sm:pb-7 relative">
+                
+                <!-- Manifest Header -->
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-mono font-bold text-xs uppercase tracking-widest text-navy/80 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-jade"></span>
+                        Customs &amp; Catering Manifest
+                    </h3>
+                    <span id="statusBadge" class="font-mono text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-vermilion/10 text-vermilion border border-vermilion/20">
+                        LOCKED
+                    </span>
+                </div>
+
+                <!-- Container for both Locked Overlay and Unlocked Content -->
+                <div class="relative rounded-2xl overflow-hidden border border-navy/10 bg-paperDark/40 min-h-[290px]">
+                    
+                    <!-- RED IMMIGRATION STAMP (Hidden until stamped, positioned over top-right corner) -->
+                    <div id="passportStamp" class="hidden pointer-events-none absolute top-3 right-3 z-30 select-none">
+                        <div class="stamp-ink border-[3px] rounded-xl p-1.5 w-36 sm:w-40 bg-paper/40 backdrop-blur-[1px]">
+                            <div class="border border-dashed border-vermilion rounded-lg px-2 py-1.5 text-center">
+                                <p class="font-mono font-extrabold text-[9px] tracking-widest uppercase leading-none">Taiwan Immigration</p>
+                                <p class="font-display font-bold text-base sm:text-lg tracking-wider my-0.5 leading-none">APPROVED</p>
+                                <p class="font-sans font-bold text-xs tracking-widest leading-none">台灣入境</p>
+                                <div class="mt-1 pt-1 border-t border-vermilion/50 flex justify-between font-mono text-[9px] font-bold">
+                                    <span>TPE</span>
+                                    <span>14:30</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LOCKED OVERLAY (Passport Control) -->
+                    <div id="lockedOverlay" class="absolute inset-0 z-20 backdrop-blur-md bg-paper/85 flex flex-col items-center justify-center p-6 text-center transition-all duration-500">
+                        <div class="w-12 h-12 rounded-2xl bg-navy/5 border border-navy/10 flex items-center justify-center mb-3 text-2xl">
+                            🛂
+                        </div>
+                        <p class="font-mono font-bold text-xs uppercase tracking-widest text-navy/60 mb-1">
+                            Passport Control
+                        </p>
+                        <p class="font-display font-bold text-lg sm:text-xl text-navy mb-4 max-w-xs leading-snug">
+                            Clear customs to unlock your boarding pass &amp; party preview
+                        </p>
+                        <button 
+                            id="stampBtn"
+                            type="button"
+                            class="stamp-btn-pulse cursor-pointer bg-vermilion hover:bg-red-700 active:scale-95 text-paper font-mono font-bold text-xs sm:text-sm uppercase tracking-wider px-5 py-3.5 rounded-xl shadow-lg transition-all flex items-center gap-2.5"
+                        >
+                            <span>🔴</span>
+                            <span>Tap to Stamp &amp; Unlock</span>
+                        </button>
+                    </div>
+
+                    <!-- UNLOCKED CONTENT (Blurred behind overlay initially) -->
+                    <div id="manifestContent" class="p-4 sm:p-5 transition-all duration-700 blur-sm opacity-40 select-none">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-jade font-bold mb-3">
+                            In-Flight Catering • Top Secret
+                        </p>
+
+                        <!-- Mystery Catering Card -->
+                        <div class="bg-paper rounded-2xl p-4 border border-dashed border-navy/20 shadow-sm mb-4">
+                            <div class="flex items-start gap-3">
+                                <span class="text-2xl leading-none mt-0.5">👨‍🍳</span>
+                                <div class="flex-1">
+                                    <p class="font-display font-bold text-base text-navy">Chef's Surprise Menu (TBA)</p>
+                                    <p class="text-xs sm:text-sm text-navy/75 leading-relaxed mt-1">
+                                        Our Taiwanese kitchen crew is still finalizing the exact dishes. Expect authentic, homemade comfort food &amp; plenty of surprises!
+                                    </p>
+                                    <!-- Playful Status Tags -->
+                                    <div class="flex flex-wrap gap-1.5 mt-3">
+                                        <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-jade/10 text-jade border border-jade/20">
+                                            ✨ Authentic Flavors
+                                        </span>
+                                        <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100/80 text-navy border border-amber-300/60">
+                                            🍲 Homemade with Love
+                                        </span>
+                                        <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-navy/5 text-navy/80 border border-navy/10">
+                                            😋 Zero Jet Lag
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Passenger Advisory -->
+                        <div class="bg-jade/10 border border-jade/20 rounded-xl px-3.5 py-2.5 mb-4 flex items-center gap-2.5">
+                            <span class="text-lg">✈️</span>
+                            <p class="text-xs sm:text-sm text-navy font-medium">
+                                <strong class="font-mono text-[11px] uppercase text-jade tracking-wider mr-1">Advisory:</strong>
+                                Come hungry! No 12-hour flight required.
+                            </p>
+                        </div>
+
+                        <!-- Interactive Action Button (Full-Width Cheers Easter Egg) -->
+                        <div class="pt-1">
+                            <!-- Trilingual Cheers Button -->
+                            <button 
+                                id="cheersBtn"
+                                type="button"
+                                class="w-full cursor-pointer bg-amber-100 hover:bg-amber-200/90 active:scale-95 text-navy border border-amber-300 font-display font-bold text-sm py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
+                            >
+                                <span id="cheersIcon" class="text-lg inline-block">🍻</span>
+                                <span>Tap to Cheers!</span>
+                                <span id="cheersCounter" class="hidden font-mono text-xs bg-navy text-paper px-1.5 py-0.5 rounded-md ml-0.5">0</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Decorative Barcode Footer -->
+                <div class="mt-5 pt-4 border-t border-navy/10 flex items-center justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="barcode rounded-sm w-full"></div>
+                        <div class="flex justify-between font-mono text-[9px] text-navy/50 tracking-widest mt-1">
+                            <span>TW1430-DEPL-TPE</span>
+                            <span>PROST • NA ZDROWIE • 乾杯</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </article>
+
+        <!-- Subtle Footer Note -->
+        <p class="text-center text-paper/45 font-mono text-[11px] mt-4">
+            Formosa Airlines • Powered by Good Food &amp; Great Colleagues
+        </p>
+    </main>
+
+    <script>
+        /**
+         * Web Audio API Sound Synthesizer
+         * Gracefully creates a crisp "stamp thud" and a gentle "glass clink"
+         * without needing any external audio files.
+         */
+        let audioCtx = null;
+
+        function getAudioContext() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function playStampThud() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+
+                const now = ctx.currentTime;
+                // Low-frequency thump for the rubber stamp impact
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(145, now);
+                osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+
+                gain.gain.setValueAtTime(0.55, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.17);
+            } catch (e) {
+                // Audio blocked or unsupported; fail silently
+            }
+        }
+
+        function playGlassClink() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+
+                const now = ctx.currentTime;
+                // Two bright high-frequency harmonics for a cheerful clink
+                [1850, 2780].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.02);
+
+                    gain.gain.setValueAtTime(0.14, now + idx * 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35 + idx * 0.05);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.02);
+                    osc.stop(now + 0.42);
+                });
+            } catch (e) {
+                // Fail silently
+            }
+        }
+
+        /**
+         * Celebratory Emoji Burst from a given screen coordinate
+         */
+        function spawnEmojiBurst(x, y) {
+            const emojis = ['🥟', '🧋', '✈️', '🇹🇼', '🍜', '✨'];
+            const count = 14;
+
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('span');
+                el.className = 'particle text-xl sm:text-2xl select-none';
+                el.textContent = emojis[i % emojis.length];
+
+                const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
+                const distance = 65 + Math.random() * 85;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 35;
+                const tr = (Math.random() * 60 - 30) + 'deg';
+
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                el.style.setProperty('--tx', `${tx}px`);
+                el.style.setProperty('--ty', `${ty}px`);
+                el.style.setProperty('--tr', tr);
+
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1200);
+            }
+        }
+
+        /**
+         * Core Interaction 1: Taiwan Immigration Stamp Unlock
+         */
+        const stampBtn = document.getElementById('stampBtn');
+        const lockedOverlay = document.getElementById('lockedOverlay');
+        const manifestContent = document.getElementById('manifestContent');
+        const passportStamp = document.getElementById('passportStamp');
+        const statusBadge = document.getElementById('statusBadge');
+
+        let isUnlocked = false;
+
+        stampBtn.addEventListener('click', (e) => {
+            if (isUnlocked) return;
+            isUnlocked = true;
+
+            // Play synthesized stamp sound
+            playStampThud();
+
+            // Trigger emoji burst from click/tap location
+            const rect = stampBtn.getBoundingClientRect();
+            const burstX = e.clientX || (rect.left + rect.width / 2);
+            const burstY = e.clientY || (rect.top + rect.height / 2);
+            spawnEmojiBurst(burstX, burstY);
+
+            // Fade out the passport control overlay
+            lockedOverlay.style.opacity = '0';
+            lockedOverlay.style.pointerEvents = 'none';
+            setTimeout(() => {
+                lockedOverlay.style.display = 'none';
+            }, 450);
+
+            // Unblur and reveal the manifest
+            manifestContent.classList.remove('blur-sm', 'opacity-40', 'select-none');
+            manifestContent.classList.add('opacity-100');
+
+            // Slam the red-ink Taiwan Immigration stamp with slight random tilt
+            const randomTilt = (-14 + Math.random() * 10).toFixed(1) + 'deg';
+            passportStamp.style.setProperty('--stamp-rot', randomTilt);
+            passportStamp.classList.remove('hidden');
+            passportStamp.classList.add('stamp-active');
+
+            // Update status badge
+            statusBadge.textContent = 'CLEARED';
+            statusBadge.className = 'font-mono text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-jade/15 text-jade border border-jade/30';
+        });
+
+        /**
+         * Core Interaction 2: Trilingual Cheers Easter Egg (DE / PL / TW)
+         */
+        const cheersBtn = document.getElementById('cheersBtn');
+        const cheersIcon = document.getElementById('cheersIcon');
+        const cheersCounter = document.getElementById('cheersCounter');
+
+        const cheersPhrases = [
+            { text: 'Prost! 🇩🇪', bg: 'bg-navy text-paper' },
+            { text: 'Na zdrowie! 🇵🇱', bg: 'bg-vermilion text-paper' },
+            { text: '乾杯! Gānbēi! 🇹🇼', bg: 'bg-jade text-paper' }
+        ];
+
+        let cheersCount = 0;
+
+        cheersBtn.addEventListener('click', (e) => {
+            playGlassClink();
+
+            // Update counter
+            cheersCount++;
+            cheersCounter.textContent = cheersCount;
+            cheersCounter.classList.remove('hidden');
+
+            // Trigger icon clink wiggle
+            cheersIcon.classList.remove('clink-anim');
+            void cheersIcon.offsetWidth; // Force reflow to restart animation
+            cheersIcon.classList.add('clink-anim');
+
+            // Launch floating trilingual toast badge
+            const phrase = cheersPhrases[(cheersCount - 1) % cheersPhrases.length];
+            const badge = document.createElement('div');
+            badge.className = `cheers-badge ${phrase.bg} font-display font-bold text-sm sm:text-base px-4 py-2 rounded-full shadow-xl border border-white/20 whitespace-nowrap`;
+            badge.textContent = phrase.text;
+
+            const rect = cheersBtn.getBoundingClientRect();
+            const offsetX = (Math.random() * 60 - 30);
+            badge.style.left = `${rect.left + rect.width / 2 + offsetX}px`;
+            badge.style.top = `${rect.top}px`;
+
+            document.body.appendChild(badge);
+            setTimeout(() => badge.remove(), 1550);
+        });
+    </script>
+</body>
+</html>
