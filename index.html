@@ -48,6 +48,61 @@
             overflow-x: hidden;
         }
 
+        /* Full-screen Fireworks Canvas overlay (non-blocking) */
+        #fireworksCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Festive New Year Banner Shimmer */
+        @keyframes shimmerGlow {
+            0%, 100% {
+                box-shadow: 0 0 12px rgba(251, 191, 36, 0.2), inset 0 0 8px rgba(251, 191, 36, 0.08);
+                border-color: rgba(251, 191, 36, 0.35);
+            }
+            50% {
+                box-shadow: 0 0 22px rgba(251, 191, 36, 0.42), inset 0 0 14px rgba(251, 191, 36, 0.16);
+                border-color: rgba(251, 191, 36, 0.65);
+            }
+        }
+
+        .ny-banner {
+            animation: shimmerGlow 3.2s ease-in-out infinite;
+        }
+
+        /* New Year Finale Toast Animation */
+        @keyframes nyToastPop {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 16px) scale(0.85);
+            }
+            15% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1.04);
+            }
+            82% {
+                opacity: 1;
+                transform: translate(-50%, -10px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -28px) scale(0.95);
+            }
+        }
+
+        .ny-toast {
+            position: fixed;
+            left: 50%;
+            top: 14%;
+            z-index: 75;
+            pointer-events: none;
+            animation: nyToastPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
         /* Subtle paper grain texture on the ticket */
         .ticket-surface {
             background-color: #FAF7F0;
@@ -232,10 +287,20 @@
         }
     </style>
 </head>
-<body class="font-sans text-navy antialiased flex flex-col items-center justify-center py-6 px-3 sm:py-10 sm:px-6">
+<body class="font-sans text-navy antialiased flex flex-col items-center justify-center py-6 px-3 sm:py-10 sm:px-6 relative">
+
+    <!-- Full-Screen Happy New Year Fireworks Canvas -->
+    <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
 
     <!-- Main Boarding Pass Container -->
-    <main class="w-full max-w-lg mx-auto">
+    <main class="w-full max-w-lg mx-auto relative z-10">
+
+        <!-- Sleek Floating Festive New Year Greeting Banner -->
+        <div class="flex justify-center mb-4">
+            <div class="ny-banner inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy/80 backdrop-blur-md border border-amber-400/40 text-amber-200 font-mono text-xs sm:text-sm font-bold tracking-wider">
+                <span>✨ Happy New Year 2027 • 新年快樂 ✨</span>
+            </div>
+        </div>
         
         <!-- Subtle top eyebrow badge -->
         <div class="flex items-center justify-between text-xs font-mono tracking-widest uppercase text-paper/60 mb-3 px-2">
@@ -247,7 +312,7 @@
         </div>
 
         <!-- The Paper Ticket -->
-        <article class="ticket-surface rounded-3xl overflow-hidden relative">
+        <article id="boardingPassCard" class="ticket-surface rounded-3xl overflow-hidden relative">
             
             <!-- 1. AIRLINE HEADER -->
             <header class="bg-navy text-paper px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between border-b-4 border-jade">
@@ -482,6 +547,30 @@
             </section>
         </article>
 
+        <!-- Interactive Fireworks Pill Control -->
+        <div class="mt-5 flex items-center justify-center">
+            <div class="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-navy/75 backdrop-blur-md border border-paper/15 shadow-lg">
+                <button
+                    id="launchFireworkBtn"
+                    type="button"
+                    class="cursor-pointer px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-95 text-navy font-display font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-sm"
+                >
+                    <span>🎆</span>
+                    <span>施放新年煙火</span>
+                </button>
+                <button
+                    id="toggleFireworksBtn"
+                    type="button"
+                    aria-label="Pause or resume ambient fireworks"
+                    title="暫停 / 繼續背景煙火"
+                    class="cursor-pointer px-3 py-2 rounded-full bg-paper/10 hover:bg-paper/20 active:scale-95 text-paper/85 font-mono text-xs font-bold transition-all flex items-center gap-1"
+                >
+                    <span id="toggleIcon">⏸</span>
+                    <span id="toggleLabel" class="hidden sm:inline">暫停背景</span>
+                </button>
+            </div>
+        </div>
+
         <!-- Subtle Footer Note -->
         <p class="text-center text-paper/45 font-mono text-[11px] mt-4">
             Formosa Airlines • Powered by Good Food &amp; Great Colleagues
@@ -490,9 +579,11 @@
 
     <script>
         /**
-         * Web Audio API Sound Synthesizer
-         * Gracefully creates a crisp "stamp thud" and a gentle "glass clink"
-         * without needing any external audio files.
+         * ==========================================
+         * 1. WEB AUDIO API SOUND SYNTHESIZER
+         * ==========================================
+         * Gracefully creates a crisp "stamp thud", a gentle "glass clink",
+         * and a soft filtered noise "firework burst" without external files.
          */
         let audioCtx = null;
 
@@ -519,7 +610,6 @@
                 if (!ctx) return;
 
                 const now = ctx.currentTime;
-                // Low-frequency thump for the rubber stamp impact
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'triangle';
@@ -534,7 +624,7 @@
                 osc.start(now);
                 osc.stop(now + 0.17);
             } catch (e) {
-                // Audio blocked or unsupported; fail silently
+                // Fail silently
             }
         }
 
@@ -544,7 +634,6 @@
                 if (!ctx) return;
 
                 const now = ctx.currentTime;
-                // Two bright high-frequency harmonics for a cheerful clink
                 [1850, 2780].forEach((freq, idx) => {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
@@ -565,7 +654,337 @@
         }
 
         /**
-         * Celebratory Emoji Burst from a given screen coordinate
+         * Soft filtered noise pop for user-triggered fireworks
+         */
+        function playFireworkPop() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+
+                const now = ctx.currentTime;
+                const bufferSize = Math.floor(ctx.sampleRate * 0.28);
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+                }
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = noiseBuffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(520 + Math.random() * 260, now);
+                filter.Q.setValueAtTime(0.9, now);
+
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                noise.start(now);
+                noise.stop(now + 0.29);
+            } catch (e) {
+                // Fail silently
+            }
+        }
+
+        /**
+         * ==========================================
+         * 2. HAPPY NEW YEAR 2027 FIREWORKS ENGINE
+         * ==========================================
+         * Physics-based HTML5 Canvas fireworks with rockets, trails,
+         * radial sparkling bursts, gravity, drag, and twinkle effects.
+         */
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Coordinated festive palette matching the invitation
+        const FIREWORK_PALETTE = [
+            '#FBBF24', // Warm Gold
+            '#FAF7F0', // Champagne
+            '#EF4444', // Bright Vermilion
+            '#C83E37', // Stamp Vermilion
+            '#34D399', // Jade / Emerald
+            '#FB923C'  // Festive Amber
+        ];
+
+        let cw = window.innerWidth;
+        let ch = window.innerHeight;
+        let rockets = [];
+        let sparks = [];
+        let ambientEnabled = true;
+        let lastAmbientTime = 0;
+        const AMBIENT_INTERVAL = 2500; // ~2.5s between gentle ambient rockets
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            cw = window.innerWidth;
+            ch = window.innerHeight;
+            canvas.width = Math.floor(cw * dpr);
+            canvas.height = Math.floor(ch * dpr);
+            canvas.style.width = `${cw}px`;
+            canvas.style.height = `${ch}px`;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        class Rocket {
+            constructor(startX, startY, targetX, targetY, color, withSound = false) {
+                this.x = startX;
+                this.y = startY;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.color = color || FIREWORK_PALETTE[Math.floor(Math.random() * FIREWORK_PALETTE.length)];
+                this.withSound = withSound;
+
+                const angle = Math.atan2(targetY - startY, targetX - startX);
+                const speed = 10 + Math.random() * 3.5;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.trail = [];
+                this.trailLength = 8;
+                this.exploded = false;
+            }
+
+            update() {
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > this.trailLength) {
+                    this.trail.shift();
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+                // Gentle deceleration as it climbs
+                this.vx *= 0.99;
+                this.vy *= 0.99;
+
+                const dist = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+                if (dist < 18 || this.vy >= -1.2) {
+                    this.explode();
+                    this.exploded = true;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                // Draw glowing trail
+                for (let i = 0; i < this.trail.length; i++) {
+                    const pt = this.trail[i];
+                    const alpha = (i + 1) / this.trail.length;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 1.8 * alpha, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = alpha * 0.7;
+                    ctx.fill();
+                }
+                // Rocket head
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#FAF7F0';
+                ctx.globalAlpha = 1;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            explode() {
+                if (this.withSound) {
+                    playFireworkPop();
+                }
+                const particleCount = 46 + Math.floor(Math.random() * 24);
+                const secondaryColor = FIREWORK_PALETTE[Math.floor(Math.random() * FIREWORK_PALETTE.length)];
+
+                for (let i = 0; i < particleCount; i++) {
+                    const angle = (Math.PI * 2 * i) / particleCount + (Math.random() * 0.18 - 0.09);
+                    const speed = 1.6 + Math.random() * 4.8;
+                    const useSecondary = Math.random() > 0.72;
+                    sparks.push(new Spark(
+                        this.x,
+                        this.y,
+                        Math.cos(angle) * speed,
+                        Math.sin(angle) * speed,
+                        useSecondary ? secondaryColor : this.color
+                    ));
+                }
+            }
+        }
+
+        class Spark {
+            constructor(x, y, vx, vy, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.color = color;
+                this.alpha = 1;
+                this.decay = 0.012 + Math.random() * 0.014;
+                this.gravity = 0.065;
+                this.drag = 0.965;
+                this.size = 1.6 + Math.random() * 1.8;
+                this.twinklePhase = Math.random() * Math.PI * 2;
+            }
+
+            update() {
+                this.vx *= this.drag;
+                this.vy *= this.drag;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+                this.twinklePhase += 0.35;
+            }
+
+            draw() {
+                if (this.alpha <= 0) return;
+                const twinkle = 0.72 + 0.28 * Math.sin(this.twinklePhase);
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha * twinkle);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function launchRocket(targetX, targetY, withSound = false) {
+            const startX = cw * (0.2 + Math.random() * 0.6);
+            const startY = ch + 10;
+            const tx = typeof targetX === 'number' ? targetX : cw * (0.12 + Math.random() * 0.76);
+            const ty = typeof targetY === 'number' ? targetY : ch * (0.12 + Math.random() * 0.36);
+            const color = FIREWORK_PALETTE[Math.floor(Math.random() * FIREWORK_PALETTE.length)];
+            rockets.push(new Rocket(startX, startY, tx, ty, color, withSound));
+        }
+
+        /**
+         * Launch a celebratory pair of fireworks (for Stamp Unlock & Cheers)
+         */
+        function launchCelebrationPair() {
+            launchRocket(cw * (0.18 + Math.random() * 0.2), ch * (0.16 + Math.random() * 0.18), false);
+            setTimeout(() => {
+                launchRocket(cw * (0.62 + Math.random() * 0.2), ch * (0.14 + Math.random() * 0.18), false);
+            }, 180);
+        }
+
+        /**
+         * Show brief floating Happy New Year 2027 celebration toast
+         */
+        function showNewYearToast() {
+            const toast = document.createElement('div');
+            toast.className = 'ny-toast bg-navy/90 backdrop-blur-md text-amber-200 border border-amber-400/50 font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-full shadow-2xl whitespace-nowrap';
+            toast.textContent = '🎆 Happy New Year 2027! 新年快樂!';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2450);
+        }
+
+        /**
+         * Launch a multi-rocket New Year finale salvo
+         */
+        function launchFinaleSalvo(withSound = false, showToast = false) {
+            if (showToast) {
+                showNewYearToast();
+            }
+            const count = 6;
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const tx = cw * (0.12 + (i / (count - 1)) * 0.76 + (Math.random() * 0.06 - 0.03));
+                    const ty = ch * (0.12 + Math.random() * 0.28);
+                    launchRocket(tx, ty, withSound && i % 2 === 0);
+                }, i * 190);
+            }
+        }
+
+        /**
+         * Main Animation Loop
+         */
+        function animateFireworks(timestamp) {
+            // Clear with transparency so the lounge background & ticket remain crisp
+            ctx.clearRect(0, 0, cw, ch);
+
+            // Ambient fireworks every ~2.5s
+            if (ambientEnabled && timestamp - lastAmbientTime > AMBIENT_INTERVAL) {
+                launchRocket(undefined, undefined, false);
+                lastAmbientTime = timestamp;
+            }
+
+            // Update & draw rockets
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                rockets[i].update();
+                rockets[i].draw();
+                if (rockets[i].exploded) {
+                    rockets.splice(i, 1);
+                }
+            }
+
+            // Update & draw sparks
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                sparks[i].update();
+                sparks[i].draw();
+                if (sparks[i].alpha <= 0) {
+                    sparks.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animateFireworks);
+        }
+
+        // Start canvas & opening New Year salvo on window load
+        window.onload = function () {
+            resizeCanvas();
+            requestAnimationFrame(animateFireworks);
+
+            // Opening New Year salvo (silent on auto-load to respect browser audio policies)
+            setTimeout(() => {
+                launchFinaleSalvo(false, false);
+            }, 350);
+        };
+
+        /**
+         * Interactive Fireworks Controls
+         */
+        const launchFireworkBtn = document.getElementById('launchFireworkBtn');
+        const toggleFireworksBtn = document.getElementById('toggleFireworksBtn');
+        const toggleIcon = document.getElementById('toggleIcon');
+        const toggleLabel = document.getElementById('toggleLabel');
+        const boardingPassCard = document.getElementById('boardingPassCard');
+
+        // Button: Launch Finale Salvo
+        launchFireworkBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            launchFinaleSalvo(true, true);
+        });
+
+        // Button: Pause / Resume Ambient Fireworks
+        toggleFireworksBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ambientEnabled = !ambientEnabled;
+            if (ambientEnabled) {
+                toggleIcon.textContent = '⏸';
+                toggleLabel.textContent = '暫停背景';
+                lastAmbientTime = performance.now();
+            } else {
+                toggleIcon.textContent = '▶';
+                toggleLabel.textContent = '繼續背景';
+            }
+        });
+
+        // Clicking/tapping anywhere on the dark lounge background outside the ticket launches a firework
+        document.addEventListener('click', (e) => {
+            if (boardingPassCard.contains(e.target)) return;
+            if (e.target.closest('button')) return;
+            launchRocket(e.clientX, e.clientY, true);
+        });
+
+        /**
+         * ==========================================
+         * 3. ORIGINAL BOARDING PASS INTERACTIONS
+         * ==========================================
          */
         function spawnEmojiBurst(x, y) {
             const emojis = ['🥟', '🧋', '✈️', '🇹🇼', '🍜', '✨'];
@@ -593,9 +1012,7 @@
             }
         }
 
-        /**
-         * Core Interaction 1: Taiwan Immigration Stamp Unlock
-         */
+        // Core Interaction 1: Taiwan Immigration Stamp Unlock
         const stampBtn = document.getElementById('stampBtn');
         const lockedOverlay = document.getElementById('lockedOverlay');
         const manifestContent = document.getElementById('manifestContent');
@@ -608,40 +1025,33 @@
             if (isUnlocked) return;
             isUnlocked = true;
 
-            // Play synthesized stamp sound
             playStampThud();
+            launchCelebrationPair();
 
-            // Trigger emoji burst from click/tap location
             const rect = stampBtn.getBoundingClientRect();
             const burstX = e.clientX || (rect.left + rect.width / 2);
             const burstY = e.clientY || (rect.top + rect.height / 2);
             spawnEmojiBurst(burstX, burstY);
 
-            // Fade out the passport control overlay
             lockedOverlay.style.opacity = '0';
             lockedOverlay.style.pointerEvents = 'none';
             setTimeout(() => {
                 lockedOverlay.style.display = 'none';
             }, 450);
 
-            // Unblur and reveal the manifest
             manifestContent.classList.remove('blur-sm', 'opacity-40', 'select-none');
             manifestContent.classList.add('opacity-100');
 
-            // Slam the red-ink Taiwan Immigration stamp with slight random tilt
             const randomTilt = (-14 + Math.random() * 10).toFixed(1) + 'deg';
             passportStamp.style.setProperty('--stamp-rot', randomTilt);
             passportStamp.classList.remove('hidden');
             passportStamp.classList.add('stamp-active');
 
-            // Update status badge
             statusBadge.textContent = 'CLEARED';
             statusBadge.className = 'font-mono text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-jade/15 text-jade border border-jade/30';
         });
 
-        /**
-         * Core Interaction 2: Trilingual Cheers Easter Egg (DE / PL / TW)
-         */
+        // Core Interaction 2: Trilingual Cheers Easter Egg (DE / PL / TW)
         const cheersBtn = document.getElementById('cheersBtn');
         const cheersIcon = document.getElementById('cheersIcon');
         const cheersCounter = document.getElementById('cheersCounter');
@@ -657,18 +1067,16 @@
 
         cheersBtn.addEventListener('click', () => {
             playGlassClink();
+            launchCelebrationPair();
 
-            // Update counter
             cheersCount++;
             cheersCounter.textContent = cheersCount;
             cheersCounter.classList.remove('hidden');
 
-            // Trigger icon clink wiggle
             cheersIcon.classList.remove('clink-anim');
-            void cheersIcon.offsetWidth; // Force reflow to restart animation
+            void cheersIcon.offsetWidth;
             cheersIcon.classList.add('clink-anim');
 
-            // Launch floating trilingual toast badge
             const phrase = cheersPhrases[(cheersCount - 1) % cheersPhrases.length];
             const badge = document.createElement('div');
             badge.className = `cheers-badge ${phrase.bg} font-display font-bold text-sm sm:text-base px-4 py-2 rounded-full shadow-xl border border-white/20 whitespace-nowrap`;
